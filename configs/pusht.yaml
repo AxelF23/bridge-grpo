@@ -1,0 +1,75 @@
+environment: gym_pusht/PushT-v0
+dataset:
+  repo: lerobot/pusht
+  revision: 7628202a2180972f291ba1bc6723834921e72c19
+  image_size: 96
+  split_seed: 701
+  validation_fraction: 0.10
+model:
+  horizon: 8
+  steps: 12
+  sigma: 0.45
+  width: 128
+  features: 48
+pretrain:
+  batch_size: 128
+  learning_rate: 0.0007
+training:
+  groups: 8
+  group_size: 8
+  beta: 0.1
+  learning_rate: 0.0003
+  optimizer_passes: 2
+  ratio_clip: 0.2
+  corrector_samples: 24
+  corrector_ridge: 0.01
+  warmup_chunks: 3
+  exploration_strength: 2.0
+  exploration_bonus: 1.0
+  exploration_coverage_gain: 0.02
+  am_reward_model_steps: 40
+  am_reward_model_history: 4096
+  reset_seed: 107000
+evaluation:
+  seed: 208000
+  initial_distance_thresholds_px: [75, 135]
+profiles:
+  smoke:
+    pretrain_epochs: 2
+    pretrain_batches: 2
+    updates: 2
+    evaluation_interval: 2
+    eval_per_stratum: 1
+    probe_samples: 4
+    max_episode_steps: 16
+    seeds: [42]
+    rewards: [coverage]
+  pilot:
+    pretrain_epochs: 24
+    pretrain_batches: null
+    updates: 20
+    evaluation_interval: 5
+    eval_per_stratum: 4
+    probe_samples: 16
+    max_episode_steps: 300
+    seeds: [42]
+    rewards: [coverage, success]
+  study:
+    pretrain_epochs: 60
+    pretrain_batches: null
+    updates: 80
+    evaluation_interval: 10
+    eval_per_stratum: 20
+    probe_samples: 32
+    max_episode_steps: 300
+    seeds: [42, 43, 44, 45, 46]
+    rewards: [coverage, success]
+methods:
+  - am_tsbm
+  - grpo_tsbm
+  - grpo
+  - branching_grpo_tsbm
+  - ea_grpo_tsbm
+  - ea_pilot_control_tsbm
+  - ppo_tsbm
+  - rwr_tsbm
